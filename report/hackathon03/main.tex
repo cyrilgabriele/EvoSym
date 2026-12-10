@@ -1,0 +1,84 @@
+\documentclass[10pt]{article}
+% TMLR style (https://github.com/JmlrOrg/tmlr-style-file).
+% [preprint] shows the author names and drops the "Under review as submission to TMLR" header.
+\usepackage[preprint]{tmlr}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\linewidth}}
+
+\title{EvoSym: Evolvable Neuro-Symbolic Intelligence}
+
+% Separate authors with \AND.
+\author{\name Gian Seifert \\
+      \addr University of St.\ Gallen
+      \AND
+      \name Cyril Gabriele \\
+      \addr University of St.\ Gallen
+      \AND
+      \name Filipp Rechsteiner \\
+      \addr University of St.\ Gallen}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\textbf{TODO (team):} write the abstract once all three parts are in.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Hackathon~3 gave every team the same working memory system and asked us to find out which memory answers what, at what cost and where it breaks, and then to fix what matters most and show the gain before and after~\citep{h3task}. The system is the DreamRAG memory of a personal assistant: it listens to what people say over days, stores facts that a model proposes and FrameX rules accept, and later answers questions through a rule router, often with the sentence someone said as proof~\citep{h3memory}. In Coding Part~A we tested it with our coding agents, collected findings, sorted them into six categories and ranked them (Figure~\ref{fig:board}); in Part~B each of us fixed one item. Gian Seifert served as the developer, Cyril Gabriele as the domain expert and Filipp Rechsteiner as the auditor; each section reports the three views in the order domain expert, developer, auditor.
+
+\begin{figure}[t]
+\centering
+\includegraphics[angle=-90,width=0.45\linewidth]{board.jpg}
+\caption{Team board at the end of Part~A: findings grouped and ranked into the six categories (1 memory quality, 2 trust and explainability, 3 performance and cost, 4 robustness, 5 privacy and control, 6 UX/UI), with fix ideas next to the top items.}
+\label{fig:board}
+\end{figure}
+
+\section{Methods}
+\label{sec:methods}
+
+\input{domain_expert}
+\input{developer}
+\input{auditor}
+
+\section{Results}
+\label{sec:results}
+
+\input{domain_expert_results}
+\input{developer_results}
+\input{auditor_results}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\input{domain_expert_discussion}
+\input{developer_discussion}
+\input{auditor_discussion}
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+\appendix
+\section{Appendix}
+
+\subsection{Use of coding agents}
+
+Coding agents were used only in Coding Parts A and B, not in the FlightMode exercises on paper. Gian used Claude Code with Claude Opus 5.5 to run and trace the system, write probe scripts, implement and test the Part~B change, and draft the developer's sections of this report from the repository. Inside the system, Gian called only \texttt{openai/gpt-6-luna} live, for the 9 re-recorded search answers; the Llama and Sonnet results replay the provided recordings.
+
+\textbf{TODO (Cyril):} coding agent and model.
+
+\textbf{TODO (Filipp):} coding agent and model.
+
+\subsection{Declaration of authorship}
+
+We declare that we wrote this report ourselves, using only the sources and aids listed. Contributions of coding agents are declared above.
+
+\end{document}
