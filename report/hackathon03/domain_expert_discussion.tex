@@ -1,5 +1,16 @@
 % Cyril's discussion: what got worse, limits and lessons learned.
 
-\subsection{Domain expert: TODO title}
+\subsection{What the memory limits cost}
 
-\textbf{TODO (Cyril):} what got worse, limits, lessons learned.
+Cyril identified completeness as the main trade-off. List questions accounted for six of
+the seven cases that lost required evidence under the budget
+(Table~\ref{tab:domain-recall}). An answer drawing on a partial view can therefore
+miss items the assistant has learned. The sweep measured evidence in the recall
+view. End-to-end answer accuracy would require a separate evaluation.
+
+The two limits control different parts of the system. The recall budget caps
+what goes into the model's memory context, and the archive limits active
+placement while preserving retrievable evidence. The journal can still grow,
+and FrameX still evaluates it. In the local sweep, ranking took about 18\,ms
+at the 95th percentile, while projecting the L dataset took about 4.6\,s
+with a raised match budget~\citep{h3cyrilrecall,h3cyrilarchive,h3cyrileval}.
