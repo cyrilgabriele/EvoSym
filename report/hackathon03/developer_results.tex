@@ -1,36 +1,12 @@
 % Gian's results. Before: bundled runs at fx-agents revision ec2537a. After: docs/gian/runs-after/ at revision 798f488.
-% Cost per path recomputed from the model calls recorded in the M hybrid run (gpt-6-luna).
 
-\subsection{Where the memory costs and where it fails}
-\label{sec:flow-results}
-
-The rules decide most of what the hybrid memory gets right, and the model most of what it costs. On M, 30 of 50 questions took the exact route, 5 the steps route and 15 search; 25 of the 31 correct answers came from the two rule routes, and the same 25 for every answer model tried (\texttt{gpt-6-luna}, Llama~3.1~8B and Sonnet~5.5, the last two from the provided recordings). The interpretation call runs on every question and made 50 of the 65 model calls and 66\,\% of the cost; replacing it with the gold interpretation left all grades unchanged. A search answer costs about three times a rule answer and takes more than twice as long (Table~\ref{tab:paths}). The hybrid's cost per question stays at about USD~0.00008 from S to L, while the full history grows from USD~0.00023 to 0.0121.
-
-\begin{table}[t]
-\caption{Cost per path of the hybrid memory on M before the fix (\texttt{gpt-6-luna}). Questions and model calls are counts; the other columns are medians per question. Model time is the latency recorded in the original live calls.}
-\label{tab:paths}
-\centering
-\footnotesize
-\begin{tabular}{lrrrrrr}
-\toprule
-Route & Questions & Model calls & Tokens in\,/\,out & USD & Model time & FrameX time \\
-\midrule
-Exact (rules answer) & 30 & 1 & 264\,/\,52 & 0.000052 & 1.6\,s & 4\,ms \\
-Steps (rules answer) & 5 & 1 & 266\,/\,39 & 0.000046 & 1.8\,s & 3\,ms \\
-Search (model answers) & 15 & 2 & 719\,/\,157 & 0.000150 & 4.1\,s & 11\,ms \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ten of the 19 failures on M sat in the rule routes, behind valid proofs. All 5 rumour questions were answered wrong: a later third-party claim (``George lives in Fribourg now'', said by Carol) replaced George's own statement. All 5 conflict questions abstained, because the person's own word and someone else's on the same day always formed a conflict. The other 9 failures were count and previous-value questions on the search route, where the lines they need are dropped by MMR or never retrieved. The citation check flagged nothing in any hybrid run and recorded all 11 wrong answers on M as ``accepted''.
-
-\subsection{Before and after the fix}
+\subsection{Developer: Before and After the Fix}
 \label{sec:fix-results}
 
-With the speaker taken into account, rumour and conflict questions went from 0 of 10 to 10 of 10 correct on M and L and from 0 of 4 to 4 of 4 on S (Table~\ref{tab:fix}). Regression tests cover the new rules: a later claim of others does not replace a self-report, an outranked claim causes no conflict, and a fixed slot cannot change; the benchmark tests now expect rumour and conflict to be answered correctly on S~\citep{h3fixes}. On L the hybrid answers 38 of 50 correctly, against 27 for the full history at more than 100 times the cost per question; on M it ties the LLM summary (39) at about one thirteenth of the cost. The number of model calls is unchanged (65 on M). Citations on M now read 35 ``by rules'', 14 ``accepted'' and 1 none. Gift questions lost two correct answers on M and one on L, which Section~\ref{sec:flow-discussion} traces to the dataset.
+Before the fix, all 5 rumour questions on M were wrong: Carol's later ``George lives in Fribourg now'' replaced George's own statement. All 5 conflict questions abstained, because a person's own word and someone else's on the same day always conflicted. After it, both types were answered correctly on all sizes (Table~\ref{tab:fix}), covered by regression tests~\citep{h3fixes}. The fix adds no model call: on L the hybrid answers 38 of 50 correctly, against 27 for the full history at more than 100 times the cost.
 
 \begin{table}[t]
-\caption{Hybrid memory before and after the fix: correct\,/\,abstained\,/\,wrong, same settings (\texttt{gpt-6-luna}, gold facts), replayed offline except 9 search answers recorded live after the fix. Per question type for M (5 questions each), totals for all sizes.}
+\caption{Hybrid memory before and after the fix: correct\,/\,abstained\,/\,wrong, replayed offline except 9 search answers recorded live after the fix.}
 \label{tab:fix}
 \centering
 \footnotesize
@@ -38,12 +14,10 @@ With the speaker taken into account, rumour and conflict questions went from 0 o
 \toprule
  & Before & After \\
 \midrule
-M rumour & 0\,/\,0\,/\,5 & 5\,/\,0\,/\,0 \\
-M conflict & 0\,/\,5\,/\,0 & 5\,/\,0\,/\,0 \\
-M gift & 5\,/\,0\,/\,0 & 3\,/\,2\,/\,0 \\
-M previous & 1\,/\,3\,/\,1 & 1\,/\,3\,/\,1 \\
-M count & 0\,/\,0\,/\,5 & 0\,/\,0\,/\,5 \\
-M current, free, list, never, procedure & 5\,/\,0\,/\,0 each & 5\,/\,0\,/\,0 each \\
+M rumour (5) & 0\,/\,0\,/\,5 & 5\,/\,0\,/\,0 \\
+M conflict (5) & 0\,/\,5\,/\,0 & 5\,/\,0\,/\,0 \\
+M gift (5) & 5\,/\,0\,/\,0 & 3\,/\,2\,/\,0 \\
+M other (35) & 26\,/\,3\,/\,6 & 26\,/\,3\,/\,6 \\
 \midrule
 S total (20) & 13\,/\,3\,/\,4 & 17\,/\,1\,/\,2 \\
 M total (50) & 31\,/\,8\,/\,11 & 39\,/\,5\,/\,6 \\
