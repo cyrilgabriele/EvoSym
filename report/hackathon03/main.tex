@@ -33,14 +33,14 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Hackathon~3 gave every team the same working memory system and asked us to find out which memory answers what, at what cost and where it breaks, and then to fix what matters most and show the gain before and after~\citep{h3task}. The system is the DreamRAG memory of a personal assistant: it listens to what people say over days, stores facts that a model proposes and FrameX rules accept, and later answers questions through a rule router, often with the sentence someone said as proof~\citep{h3memory}. In Coding Part~A we tested it with our coding agents, collected findings, sorted them into six categories and ranked them (Figure~\ref{fig:board}); in Part~B each of us fixed one item. Gian Seifert served as the developer, Cyril Gabriele as the domain expert and Filipp Rechsteiner as the auditor; each section reports the three views in the order domain expert, developer, auditor.
-
-\begin{figure}[t]
-\centering
-\includegraphics[angle=-90,width=0.45\linewidth]{board.jpg}
-\caption{Team board at the end of Part~A: findings grouped and ranked into the six categories (1 memory quality, 2 trust and explainability, 3 performance and cost, 4 robustness, 5 privacy and control, 6 UX/UI), with fix ideas next to the top items.}
-\label{fig:board}
-\end{figure}
+Hackathon~3 gave every team the same working memory system and asked us to find out which memory answers what, 
+at what cost and where it breaks, and then to fix what matters most and show the gain before and after~\citep{h3task}. 
+The system is the DreamRAG memory of a personal assistant: it listens to what people say over days, 
+stores facts that a model proposes and FrameX rules accept, and later answers questions through a rule router, 
+often with the sentence someone said as proof~\citep{h3memory}. In Coding Part~A we tested it with our coding agents, 
+collected findings, sorted them into six categories and ranked them (Figure~\ref{fig:board} in the appendix). 
+In Part~B each of us fixed one item. Gian Seifert served as the developer, Cyril Gabriele as the domain expert and 
+Filipp Rechsteiner as the auditor. Each section reports the three views in the order domain expert, developer, auditor.
 
 \section{Methods}
 \label{sec:methods}
@@ -80,5 +80,12 @@ Coding agents were used only in Coding Parts A and B, not in the FlightMode exer
 \subsection{Declaration of authorship}
 
 We declare that we wrote this report ourselves, using only the sources and aids listed. Contributions of coding agents are declared above.
+
+\begin{figure}[p]
+\centering
+\includegraphics[angle=-90,width=0.45\linewidth]{board.jpg}
+\caption{Team board at the end of Part~A: findings grouped and ranked into the six categories (1 memory quality, 2 trust and explainability, 3 performance and cost, 4 robustness, 5 privacy and control, 6 UX/UI), with fix ideas next to the top items.}
+\label{fig:board}
+\end{figure}
 
 \end{document}

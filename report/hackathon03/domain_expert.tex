@@ -6,24 +6,25 @@
 \subsection{Keeping DreamRAG usable as memory grows}
 \label{sec:domain}
 
-As the domain expert, Cyril examined whether the assistant could keep
-learning from conversations and still recall enough evidence to answer. He focused on two limits.
+The domain expert examined whether DreamRAG could keep accepting new memories
+and still recall enough evidence to answer. Two limits affected that behavior.
 The original 64\,KiB check ran inside the shared projection, so a large memory
 view could block both recall and writes. The profile also stopped accepting new
 entries at 256 fact proposals or 128 procedure steps. Dreaming could clear
 rejected or superseded proposals, but it could not free space when current
 memory filled up~\citep{h3cyrilrecall,h3cyrilarchive}.
 
-Cyril moved the size check to the automatic recall path, after FrameX evaluates the
-journal. The assistant receives the full view if it fits in 16\,KiB. For larger
-views, it ranks entries against the request and includes up to 64 within that same
-byte budget. Cyril grouped facts about the same person and slot and kept each
-procedure whole. Conflicts take priority. If the conflict details cannot fit,
+The domain expert moved the size check to the automatic recall path, after
+FrameX evaluates the journal. The assistant receives the full view if it fits
+in 16\,KiB. For larger views, the recall path ranks entries against the request
+and includes up to 64 within the same byte budget. It keeps facts about the
+same person and slot together and preserves each procedure as a group.
+Conflicts take priority. If the conflict details cannot fit,
 the assistant asks for clarification and gives the audit snapshot
 ID~\citep{h3cyrilrecall}.
 
-Cyril turned the write limits into active-capacity budgets. After FrameX accepts a
-new fact or step, DreamRAG gives its group first claim on room if it fits. The
+The domain expert turned the write limits into active-capacity budgets. After
+FrameX accepts a new fact or step, DreamRAG reserves space for its group if it fits. The
 remaining groups compete for space by usage count, most recent use, and source
 recency. A relevant recall or an attributable citation in a successful memory
 answer credits a group at most once per task. Archived groups remain

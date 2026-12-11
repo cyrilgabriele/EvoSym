@@ -3,13 +3,14 @@
 \subsection{Evidence retained under the recall budget}
 \label{sec:domain-results}
 
-Cyril compared the full and bounded views offline on the supplied S, M,
-and L datasets with gold extraction and three targeted cases. The sweep included 63 questions
-for which the full view contained the required evidence. The other 60 fell
-outside that baseline. Coverage rose from 42 of 63 at $k=4$ to 51 at $k=32$ and
-56 at $k=64$. Cyril chose 64 because it was the smallest tested setting that reached
-that coverage. At $k=64$, median recall fell from 62,576 to 16,357 bytes and the
-95th percentile fell from 473,492 to 16,382 bytes~\citep{h3cyrileval}.
+Bounded recall retained the required evidence for 56 of the 63 questions covered
+by the full view. At $k=64$, median recall fell from 62,576 to 16,357 bytes and
+the 95th percentile fell from 473,492 to 16,382 bytes. The offline sweep used
+gold extraction on the supplied S, M, and L datasets and included three targeted
+cases. The comparison covered the 63 of 123 questions with the required evidence
+in the full view. Coverage rose from 42 at $k=4$ to 51 at $k=32$ and 56 at $k=64$.
+The domain expert chose 64 because it was the smallest tested setting that
+reached the highest observed coverage~\citep{h3cyrileval}.
 
 \begin{table}[t]
 \caption{Questions with complete gold evidence in the full view and under the 16\,KiB recall budget at $k=64$.}
@@ -30,8 +31,8 @@ Total & 63 & 56 \\
 \end{tabular}
 \end{table}
 
-Cyril tested the archive by filling active capacity, adding another entry, and
-recalling a group from the archive. The tests show that the group can gain usage
+The archive tests filled active capacity, added another entry, and recalled a
+group from the archive. The tests show that the group can gain usage
 and return to active memory on a later write, that a withdrawn source stops
 contributing evidence, and that an interrupted write rolls back both the new
 step and its placement changes~\citep{h3cyrileval}.
