@@ -3,7 +3,18 @@
 \subsection{Developer: Before and After the Fix}
 \label{sec:fix-results}
 
-Rumour and conflict questions went from none to all correct on every size (S 4 of 4, M and L 10 of 10; Table~\ref{tab:fix}), covered by regression tests~\citep{h3fixes}. Carol's later claim that George moved to Fribourg no longer replaces George's own statement. Gift questions lost two correct answers on M and one on L, because of the birthday error in the data (Section~\ref{sec:flow-discussion}). Citations on M now read 35 ``by rules'', 14 ``accepted'' and 1 none (before: 39 ``accepted'', 11 none). The fix adds no model call: on L the hybrid answers 38 of 50 correctly, against 27 for the full history at more than 100 times the cost.
+On L, baseline hybrid recall answered all five current-fact and all five list
+questions, compared with three and zero for full history. Across 50 questions
+it answered 29 correctly at a recorded model cost of \$0.004, compared with
+27 at \$0.604 for full history~\citep{h3bench}.
+
+After the rule changes, rumour and conflict questions went from none to all
+correct (4 of 4 on S and 10 of 10 each on M and L), without an additional model
+call. Carol's later claim that George moved to Fribourg no longer replaces
+George's own statement. Gift questions lost two correct answers on M and one
+on L (Section~\ref{sec:flow-discussion}). On M the new citation verdicts were
+35 ``by rules'', 14 ``accepted'' and one without a citation, compared with 39
+``accepted'' and 11 without before the fix (Table~\ref{tab:fix})~\citep{h3fixes}.
 
 \begin{table}[t]
 \caption{Hybrid memory before and after the fix: correct\,/\,abstained\,/\,wrong, replayed offline except 9 search answers recorded live after the fix. The other 35 questions on M are unchanged.}

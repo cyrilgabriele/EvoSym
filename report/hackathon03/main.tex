@@ -4,13 +4,14 @@
 \usepackage[preprint]{tmlr}
 
 \usepackage{hyperref}
+\hypersetup{hidelinks}
 \usepackage{url}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\linewidth}}
 
-\title{EvoSym: Evolvable Neuro-Symbolic Intelligence}
+\title{EvoSym: Evaluating and Improving DreamRAG Memory}
 
 % Separate authors with \AND.
 \author{\name Gian Seifert \\
@@ -27,20 +28,28 @@
 \maketitle
 
 \begin{abstract}
-\textbf{TODO (team):} write the abstract once all three parts are in.
+We evaluated DreamRAG, a personal assistant memory that uses FrameX rules to
+check and retrieve facts from conversation. A 16\,KiB recall budget retained
+all required evidence for 56 of 63 questions covered by the full view.
+Prioritising self-reports and distinguishing fixed from changeable facts
+raised correct hybrid answers on the 50-question medium dataset from 31 to
+39. Checking whether a quote supports an extracted fact blocked 93 of 147
+false memories while retaining all 347 correct facts in the tested replay.
+The evaluations isolate each change and expose trade-offs in recall
+completeness, correction and processing time.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:introduction}
 
-Hackathon~3 gave every team the same working memory system and asked us to find out which memory answers what, 
-at what cost and where it breaks, and then to fix what matters most and show the gain before and after~\citep{h3task}. 
-The system is the DreamRAG memory of a personal assistant: it listens to what people say over days, 
-stores facts that a model proposes and FrameX rules accept, and later answers questions through a rule router, 
-often with the sentence someone said as proof~\citep{h3memory}. In Coding Part~A we tested it with our coding agents, 
-collected findings, sorted them into six categories and ranked them (Figure~\ref{fig:board} in the appendix). 
-In Part~B each of us fixed one item. Gian Seifert served as the developer, Cyril Gabriele as the domain expert and 
-Filipp Rechsteiner as the auditor. Each section reports the three views in the order domain expert, developer, auditor.
+Hackathon~3 asked us to identify where a supplied memory system fails and
+measure the effects of our fixes~\citep{h3task}. DreamRAG stores facts that a
+model proposes from conversations and FrameX rules accept, then routes
+questions and often quotes the source message~\citep{h3memory}. In Part~A we
+tested and ranked findings across six categories (Figure~\ref{fig:board}).
+In Part~B, Cyril Gabriele (domain expert) addressed capacity, Gian Seifert
+(developer) changed how competing claims are resolved, and Filipp Rechsteiner
+(auditor) tightened evidence checks.
 
 \section{Methods}
 \label{sec:methods}
@@ -63,6 +72,14 @@ Filipp Rechsteiner as the auditor. Each section reports the three views in the o
 \input{developer_discussion}
 \input{auditor_discussion}
 
+\paragraph{Conclusion.}
+The evaluations show that recall coverage, resolution of competing claims,
+and evidence quality each need their own tests. Under a fixed context budget,
+list questions lost the most evidence. The rule changes improved the tested
+answers and reduced false memories, with remaining gaps in forgetting and
+evidence interpretation.
+
+\clearpage
 \bibliography{references}
 \bibliographystyle{tmlr}
 
@@ -71,20 +88,44 @@ Filipp Rechsteiner as the auditor. Each section reports the three views in the o
 
 \subsection{Use of coding agents}
 
-Coding agents were used only in Coding Parts A and B, not in the FlightMode exercises on paper. Gian used Claude Code with Claude Opus 5.5 to run and trace the system, write probe scripts, implement and test the Part~B change, and draft the developer's sections of this report from the repository. Inside the system, Gian called only \texttt{openai/gpt-6-luna} live, for the 9 re-recorded search answers; the Llama and Sonnet results replay the provided recordings.
+The team completed FlightMode on paper. Gian used Claude Code with Fable 5.5 to trace the system, write probes, implement and test his Part~B change, and draft the developer sections. The 9 live search answers used \texttt{openai/gpt-6-luna}. The Llama and Sonnet results used recorded replies.
 
-\textbf{TODO (Cyril):} coding agent and model.
+Cyril used OpenAI Codex with GPT-6.2-Sol at medium reasoning effort for his
+DreamRAG work. He also used Codex to edit the final report and verify its
+LaTeX build.
 
-Filipp used Claude Code with Claude Opus 5.5 to read the system, write and run the risk checks, implement and test the Part~B change, and help write the auditor's sections of this report, which Filipp reviewed. The auditor's results use scripted model replies and the provided recordings, without a live model call.
+Filipp used Claude Code with Fable 5.5 to read the system, write and run the risk checks, implement and test the Part~B change, and help write the auditor's sections of this report, which Filipp reviewed. The auditor's results use scripted model replies and the provided recordings, without a live model call.
 
 \subsection{Declaration of authorship}
 
 We declare that we wrote this report ourselves, using only the sources and aids listed. Contributions of coding agents are declared above.
 
+\subsection{Claim resolution rules}
+
+Table~\ref{tab:rules} compares the rules for competing claims about one-value slots.
+
+\begin{table}[ht]
+\caption{Resolution of two claims that give different values for the same one-value slot. A self-report comes from the person the claim is about. The datasets date messages by day.}
+\label{tab:rules}
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+First, then second claim & Same date & Later \\
+\midrule
+Self, then self & Conflict: ask & Later replaces \\
+Self, then other & Self stays & Self stays, other named \\
+Other, then self & Self wins & Self replaces \\
+Other, then other (\texttt{single}) & Conflict: ask & Later replaces \\
+Other, then other (\texttt{fixed}) & Conflict: ask & Conflict: ask \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[p]
 \centering
-\includegraphics[angle=-90,width=0.45\linewidth]{board.jpg}
-\caption{Team board at the end of Part~A: findings grouped and ranked into the six categories (1 memory quality, 2 trust and explainability, 3 performance and cost, 4 robustness, 5 privacy and control, 6 UX/UI), with fix ideas next to the top items.}
+\includegraphics[angle=-90,width=0.70\linewidth]{board.jpg}
+\caption{Part~A team board. Findings were grouped into memory quality, trust and explainability, performance and cost, robustness, privacy and control, and UX/UI. Fix ideas appear next to the highest-priority items.}
 \label{fig:board}
 \end{figure}
 
