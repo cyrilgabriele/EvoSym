@@ -1,6 +1,44 @@
-% Filipp's results: before vs. after of the fix.
+% Filipp's results. Before: fx-agents revision ec2537a. After: revision 0effd66.
+% Table tab:audit, memories: evaluation/quote_check_rows.py. Table tab:audit, answers: evaluation/dreamrag/bench.py run
+% --strategy rules --extraction llm --extractor meta-llama/llama-3.1-8b-instruct (S and M), replayed on both revisions.
+% Without the doubt rule: the same M run at 0effd66 with --memory and a copy of dreamrag.fx whose current-view rule lacks
+% dr#doubted gives 20/20/10 (measured 14 December 2026).
+% Forgetting: docs/risks.md F1 to F4; evaluation/risk_checks.py F1 to F3. Derived facts, search and the conversation
+% history (F4) were re-checked with a probe through the service at 0effd66 on 14 December 2026.
 
-\subsection{Auditor: TODO title}
+\subsection{Auditor: False Memories Before and After}
 \label{sec:audit-results}
 
-\textbf{TODO (Filipp):} before and after, same settings, per question type.
+The fix blocks 93 of the weak model's 147 false memories and none of its 347 correct facts (Table~\ref{tab:audit}).
+Three more list questions are correct because false likes no longer enter, and Samuel's gift ideas no longer
+contain cilantro, an error the grader had missed. Without the doubt rule, one answer on M would have turned wrong:
+the weak model misspelled Hanna's move to Aarau as ``aaru'', the rules rejected it, and her old home answered
+again. With the gold facts on S, M and L, and with the facts of \texttt{gpt-6-luna} on S and M, every replayed
+hybrid answer stayed the same~\citep{h3filippfix}.
+
+\begin{table}[t]
+\caption{The quote check on the extractions of a weak model. Answers are correct\,/\,abstained\,/\,wrong with the rules strategy, replayed offline. The other question types are unchanged.}
+\label{tab:audit}
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+ & Before & After \\
+\midrule
+False memories accepted (S and M) & 147 & 54 \\
+Correct facts accepted (S and M) & 347 & 347 \\
+\midrule
+S list (2) & 1\,/\,0\,/\,1 & 2\,/\,0\,/\,0 \\
+M list (5) & 0\,/\,0\,/\,5 & 2\,/\,0\,/\,3 \\
+\midrule
+S total (20) & 9\,/\,8\,/\,3 & 10\,/\,8\,/\,2 \\
+M total (50) & 18\,/\,21\,/\,11 & 20\,/\,21\,/\,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Forgetting was audited but not fixed. Derived facts such as an age disappeared, and search no longer returned the
+message. The agent does not summarise conversations, but their history still gave the model the original text,
+marked only with a flag. The forget request itself was stored as a message, so search later showed ``Please forget
+that my therapist is Dr.\ Keller''. Forgetting ``hiking'' left ``hiking in the Alps'', and forgetting a partner
+withdrew the whole message, so an older home answered again~\citep{h3filipprisks}.

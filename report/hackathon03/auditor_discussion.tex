@@ -1,5 +1,20 @@
-% Filipp's discussion: what got worse, limits and lessons learned.
+% Filipp's discussion: what got worse, limits and lessons learned. Sources: docs/improvement-quote-check.md and
+% docs/risks.md, revision 0effd66. Load times: bench.py run --strategy hybrid (gold extraction), run one after the other
+% on both revisions, median of 5 runs on M and 3 on L (--max-matches 50000000), 14 December 2026.
 
-\subsection{Auditor: TODO title}
+\subsection{Auditor: What a Quote Cannot Prove}
+\label{sec:audit-discussion}
 
-\textbf{TODO (Filipp):} what got worse, limits, lessons learned.
+The check finds cue words, not meaning: 51 of the 54 false memories left come from messages that state no fact
+about a person, such as ``The balcony door in my flat is broken'', filed as a home. In the agent's own profile
+places are links that may be abbreviated, so a typo such as ``aaru'' still passes there. The doubt rule can hide a
+true value after a careless proposal, and it misses a correction whose quote is not in the message. Loading the
+journal got slower, from 124 to 168\,ms on M and from 4.7 to 9.8\,s on L, while the time per question hardly
+changed.
+
+The benchmark never tests a forget, and its grader accepts a gift list that contains a disliked item, so it shows
+only part of the gain. Next, a forget should withdraw single facts instead of whole messages, and reach the
+conversation history and the forget request itself~\citep{h3filipprisks}.
+
+\emph{Lessons learned:} a verbatim quote proves that words were said, not that they state the fact. An audit needs bad
+input: with perfect extraction, the old check looked flawless.
