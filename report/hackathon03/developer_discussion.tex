@@ -4,6 +4,8 @@
 \subsection{Developer: What the Fix Costs}
 \label{sec:flow-discussion}
 
-The lost gift answers come from an error in the provided data. The generator gives six people a second birthday stated by someone else, and the gold takes the later one. Fatima said ``My birthday is on 19 February''; later Paula said 10 December. With \texttt{fixed}, her own date wins, so no birthday is upcoming and the memory abstains. We kept the data unchanged to stay comparable with other teams~\citep{h3adr3}. The policy has a price: a real move reported only by others waits for the person to confirm it, and a wrong self-report can no longer be overruled~\citep{h3adr1}. The rules also got slower (median FrameX time per question on M from 4.6 to 8.9\,ms).
+In our view the gold answers of the lost gift questions are wrong. The dataset generator gives six people a second, different birthday stated by someone else, and the gold takes the later one. But a birthday cannot change, and a person most likely knows their own birthday best. Fatima said ``My birthday is on 19 February'', later Paula said 10 December: the memory keeps Fatima's own date and abstains where the gold expects a December gift. For Alice two other people disagree, so on a \texttt{fixed} slot the memory asks instead of taking the later date. We kept the data unchanged to stay comparable with other teams~\citep{h3adr3}.
+
+The policy has a price: a real move reported only by others waits for the person to confirm it, a wrong self-report can no longer be overruled~\citep{h3adr1}, and the rules got slower (median 4.6 to 8.9\,ms per question on M).
 
 \emph{Lessons learned:} the information that fixed the worst failure was already stored; no rule read it. Whether a value can change must be stated in the schema; the latest date cannot decide it.

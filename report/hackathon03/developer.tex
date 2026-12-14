@@ -5,18 +5,18 @@
 \subsection{Developer: Who Said It, and Can It Change?}
 \label{sec:fix}
 
-A model proposes each memory with a quote; FrameX rules accept it and decide which value is current~\citep{h3memory}. In Part~A the worst failures were confidently wrong answers with valid proofs~\citep{h3findings}. Each memory stored who said it, but no rule read the speaker: on a one-value slot the later date won, whoever spoke, so a rumour replaced a person's own statement. We changed the rules, not a prompt, in two ways.
+A model proposes each memory with a quote; Python checks that the quote occurs word for word in the message, and FrameX rules accept the memory and decide which value is current~\citep{h3memory}. The worst failures in Part~A were wrong answers with valid proofs~\citep{h3findings}: each memory stored its speaker, but no rule deciding which value counts read it. On a one-value slot the later date won, so a rumour replaced a person's own statement, and the two on the same date always conflicted. We changed the rules, not a prompt:
 
-First, a person's own statement, a \emph{self-report}, outranks what others say about them~\citep{h3adr1}: a claim by someone else of the same day is ignored, and a later one is only named in the answer with speaker and date. Second, every one-value slot declares whether its value can change~\citep{h3adr3}: \texttt{single}, such as where someone lives, or \texttt{fixed}, such as a birthday. The kinds differ when no self-report is involved: on a \texttt{single} slot a later claim is a change, on a \texttt{fixed} slot two claims that disagree conflict on any dates, so the memory asks (Table~\ref{tab:rules}).
+First, on a one-value slot a person's own statement, a \emph{self-report}, outranks contradicting claims by others~\citep{h3adr1}. Another person's claim of the same date does not count; a later one is not current, but an exact answer names it with speaker and date, and search labels it ``outranked''. Second, a one-value slot is now either \texttt{single}, the default, for values that can change, such as where someone lives, or the new \texttt{fixed} for values that cannot, such as a birthday~\citep{h3adr3}. The kinds differ when no self-report is involved: on a \texttt{single} slot a later claim is a change; on a \texttt{fixed} slot two claims that disagree conflict on any dates, and only the person's own statement settles it (Table~\ref{tab:rules}). Third, rule-route answers now get the citation verdict ``by rules'' instead of ``accepted'': there the cited lines are the shown lines by construction, so the check cannot fail~\citep{h3adr2}.
 
 \begin{table}[t]
-\caption{Which claim counts on a one-value slot after the fix. ``Self'' is the person's own statement, ``other'' someone else's about them; the second claim is of the same day or later and gives a different value.}
+\caption{Which claim counts on a one-value slot after the fix. ``Self'' is the person's own statement, ``other'' someone else's about them; the second claim is of the same date or later and gives a different value. The datasets date messages by day.}
 \label{tab:rules}
 \centering
 \footnotesize
 \begin{tabular}{lll}
 \toprule
-First, then second claim & Same day & Later \\
+First, then second claim & Same date & Later \\
 \midrule
 self, then self & conflict: ask & later replaces \\
 self, then other & self stays, other ignored & self stays, other named \\
@@ -27,4 +27,4 @@ other, then other: \texttt{fixed} & conflict: ask & conflict: ask \\
 \end{tabular}
 \end{table}
 
-We used the provided benchmark (conversations S, M and L with 20, 50 and 50 questions and gold answers)~\citep{h3bench}, replaying recorded model calls so that before and after differ only in the code (hybrid strategy, \texttt{openai/gpt-6-luna}, gold facts).
+We used the provided benchmark (S, M and L with 20, 50 and 50 questions)~\citep{h3bench}: hybrid strategy, \texttt{openai/gpt-6-luna}, gold extraction (the dataset's facts, not model-extracted ones). Before and after replay the same recorded model calls, except 9 search answers whose prompt changed and were called live~\citep{h3fixes}.
